@@ -1,0 +1,6 @@
+node_modules/
+.runtime/
+# data/ guarda la clave de Gemini, las fotos y los vídeos: nunca se sube
+data/
+*.log
+.env

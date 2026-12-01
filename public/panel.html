@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dulce Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍰%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f7f4f2;--card:#fff;--line:#ebe4e0;--tx:#231a1d;--mut:#7d6f74;--ac:#d6336c;--ac2:#f26b4f;--soft:#fdeef3;--ok:#16915b;--bad:#d1373f;
+--grad:linear-gradient(135deg,#d6336c,#f26b4f);--sombra:0 1px 2px #2a121a0a,0 8px 24px -12px #2a121a1f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+h1,h2,h3{font-family:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;letter-spacing:-.015em;line-height:1.25}
+h3{margin:0 0 4px;font-size:17px}a{color:var(--ac)}
+aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px;padding:22px 14px;background:var(--card);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px}.logo{width:40px;height:40px;flex:none;border-radius:13px;background:var(--grad);display:grid;place-items:center;font-size:21px;box-shadow:0 8px 18px -8px #d6336c}
+.brand h1{margin:0;font-size:16px;font-weight:700;overflow-wrap:anywhere}.brand small{display:block;color:var(--mut);font-size:12px}
+nav{display:flex;flex-direction:column;gap:3px}
+nav button{display:flex;align-items:center;gap:11px;width:100%;background:none;border:0;border-radius:11px;color:var(--mut);font:600 14px/1 inherit;font-family:inherit;padding:12px;cursor:pointer;text-align:left;transition:background .15s,color .15s;white-space:nowrap}
+nav button:hover{background:var(--bg);color:var(--tx)}nav button.act{background:var(--soft);color:var(--ac)}
+nav svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.badge{margin-left:auto;background:var(--grad);color:#fff;border-radius:99px;min-width:20px;padding:3px 7px;font-size:11px;text-align:center}
+.pills{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.pill{display:flex;align-items:center;gap:9px;font-size:13px;padding:9px 12px;border-radius:11px;border:1px solid var(--line);color:var(--mut);cursor:pointer}
+.pill::before{content:'';width:8px;height:8px;border-radius:99px;background:var(--bad);box-shadow:0 0 0 3px #d1373f22}.pill.on{color:var(--tx)}.pill.on::before{background:var(--ok);box-shadow:0 0 0 3px #16915b22}
+.contenido{width:100%;max-width:1040px;margin:0 auto;padding:34px 32px 90px}
+.head{margin-bottom:24px}.head h2{margin:0;font-size:30px;font-weight:750}.head p{margin:4px 0 0;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:var(--sombra)}
+.paso{display:flex;gap:12px;align-items:center;margin:0 0 16px}.paso b{width:27px;height:27px;flex:none;border-radius:9px;background:var(--soft);color:var(--ac);display:grid;place-items:center;font-size:13px}.paso h3{margin:0}
+.sep{height:1px;background:var(--line);margin:24px -24px}
+.seccion{margin:30px 0 14px;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;align-items:end}.wide{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 13px;font:inherit;color:var(--tx);background:#fcfbfa;transition:border-color .15s,box-shadow .15s,background .15s}
+textarea{min-height:84px;resize:vertical}select{cursor:pointer;padding-left:9px;padding-right:6px}
+input:hover,select:hover,textarea:hover{border-color:#d9cdd1}
+input:focus,select:focus,textarea:focus{outline:0;background:#fff;border-color:var(--ac);box-shadow:0 0 0 4px #d6336c1f}
+input[type=checkbox]{width:17px;height:17px;padding:0;accent-color:var(--ac);flex:none}input[type=color]{height:46px;padding:5px;cursor:pointer}
+input[type=file]{border-style:dashed;padding:8px;cursor:pointer;font-size:13px;color:var(--mut)}
+input[type=file]::file-selector-button{border:0;border-radius:8px;background:var(--soft);color:var(--ac);font:600 13px inherit;padding:7px 13px;margin-right:10px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:11px;padding:11px 19px;font:650 14px/1.2 inherit;font-family:inherit;font-weight:650;cursor:pointer;background:var(--grad);color:#fff;text-decoration:none;box-shadow:0 8px 18px -10px #d6336c;transition:transform .12s,box-shadow .12s,filter .12s,background .12s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05)}.btn:active{transform:none}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--tx);box-shadow:none}.btn.ghost:hover{background:var(--bg);filter:none}
+.btn.ok{background:var(--ok);box-shadow:none}.btn.bad{background:var(--bad);box-shadow:none}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}.btn.sm{padding:7px 13px;font-size:13px}.btn.lg{padding:14px 30px;font-size:15px}
+:focus-visible{outline:3px solid #d6336c55;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.mut{color:var(--mut)}.small{font-size:13px}.fin{margin-left:auto}
+.chk{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:9px 16px;cursor:pointer;color:var(--tx);font-weight:500;margin:0;background:#fff;transition:border-color .15s,background .15s;user-select:none}
+.chk:hover{border-color:#d9cdd1}.chk:has(input:checked){background:var(--soft);border-color:var(--ac);color:var(--ac);font-weight:600}
+.bar{flex-basis:100%;height:7px;background:var(--soft);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:var(--grad);transition:width .8s}
+.job{padding:13px 0;border-top:1px solid var(--line)}.job:first-child{border-top:0}
+.vid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:26px;align-items:start}
+video{display:block;width:100%;aspect-ratio:9/16;border-radius:16px;background:#140d10;box-shadow:0 18px 36px -20px #2a121a66}
+.chip{display:inline-block;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:600;background:var(--bg);color:var(--mut)}
+.chip.revision{background:#fff3d9;color:#8a5a00}.chip.aprobado{background:#e2f5ec;color:#0e7347}.chip.rechazado{background:#fde8e9;color:#ad2730}
+.pub{background:var(--bg);border-radius:13px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--mut)}summary:hover{color:var(--ac)}
+.fotos{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.fotos input{max-width:340px}.foto{position:relative}.foto img{display:block;width:84px;height:84px;object-fit:cover;border-radius:13px;border:1px solid var(--line)}
+.foto button{position:absolute;top:-7px;right:-7px;width:23px;height:23px;border-radius:99px;border:2px solid #fff;background:var(--tx);color:#fff;cursor:pointer;line-height:1}.foto button:hover{background:var(--bad)}
+.aviso{background:#fff6e2;border:1px solid #f3dca4;color:#6d4a05;border-radius:13px;padding:12px 16px;margin-bottom:16px}
+.vacio{text-align:center;padding:54px 24px;color:var(--mut)}.vacio span{display:block;font-size:40px;margin-bottom:10px}.vacio .btn{margin-top:16px}
+.guardar{position:sticky;bottom:14px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;background:#ffffffe8;backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:15px;padding:12px;box-shadow:var(--sombra)}
+#toast{position:fixed;bottom:24px;right:24px;background:var(--tx);color:#fff;padding:14px 20px;border-radius:13px;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s;max-width:min(420px,90vw);z-index:9;box-shadow:0 18px 40px -18px #000a}#toast.show{opacity:1;transform:none}
+@media(max-width:860px){body{display:block}
+aside{height:auto;z-index:5;flex-direction:row;flex-wrap:wrap;gap:10px;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line);position:static}
+.pills{margin:0 0 0 auto;flex-direction:row;flex-wrap:wrap}.pill{padding:6px 10px;font-size:12px}
+nav{order:3;flex-direction:row;width:100%;overflow-x:auto}nav button{width:auto;padding:10px 12px}
+.contenido{padding:22px 16px 80px}.head h2{font-size:25px}.vid{grid-template-columns:1fr}.vid video{max-width:300px;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<aside><div class="brand"><div class="logo">🍰</div><div><h1 id="marca">Dulce Studio</h1><small>Estudio de vídeos con IA</small></div></div>
+<nav id="nav"></nav><div class="pills" id="pills"></div></aside>
+<div class="contenido"><div class="head"><h2 id="titulo"></h2><p id="sub"></p></div><main id="main"></main></div><div id="toast"></div>
+<script>
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(p,body){const r=await fetch(p,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Error '+r.status);return j}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),6000)}
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const TABS=[
+  ['crear','Crear vídeo',svg('<path d="M12 5v14M5 12h14"/>'),'Cuenta qué quieres promocionar y la IA hace el guion, las voces y el montaje.'],
+  ['revisar','Revisar',svg('<path d="M20 6 9 17l-5-5"/>'),'Aprueba cada vídeo o recházalo explicando por qué: la IA lo recuerda en los siguientes.'],
+  ['biblioteca','Biblioteca',svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/>'),'Los vídeos ya decididos. Descarga los aprobados y copia su texto para publicarlos.'],
+  ['memoria','Memoria',svg('<path d="M6 3h12v18l-6-4-6 4z"/>'),'Lo que la IA aprende de tus decisiones. Se usa en cada guion nuevo; si algo confunde, bórralo.'],
+  ['tienda','Mi tienda',svg('<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/>'),'La IA solo usa lo que pongas aquí: no inventa precios ni ofertas.'],
+  ['ajustes','Ajustes',svg('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),'Conecta las cuentas de IA que se usan para crear los vídeos.']];
+let tab='crear',D,draft=null,form={},trabajos=[],listos=0,pendientes=0;
+
+function nav(){$('#nav').innerHTML=TABS.map(([k,l,i])=>`<button class="${tab===k?'act':''}" data-k="${k}">${i}${l}${k==='revisar'&&pendientes?`<span class="badge">${pendientes}</span>`:''}</button>`).join('')}
+$('#nav').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)go(k)};
+function go(k){tab=k;if(k==='tienda')draft=structuredClone(D.tienda);nav();const t=TABS.find(x=>x[0]===k);$('#titulo').textContent=t[1];$('#sub').textContent=t[3];$('#main').innerHTML='';scrollTo(0,0);({crear,revisar,biblioteca,memoria:memoriaTab,tienda:vTienda,ajustes})[k]()}
+function pills(){const s=D.estado;$('#marca').textContent=D.tienda.nombre;
+  $('#pills').innerHTML=`<span class="pill ${s.claude.conectado?'on':''}">Claude</span><span class="pill ${s.gemini?'on':''}">Google Gemini</span>`;
+  $('#pills').onclick=()=>go('ajustes')}
+
+// ---------------------------------------------------------------- crear
+const sel=(n,l,ops)=>`<div><label>${l}</label><select name="${n}">${ops.map(o=>`<option ${form[n]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+const area=(n,l,ph)=>`<div class="wide"><label>${l}</label><textarea name="${n}" placeholder="${esc(ph)}">${esc(form[n])}</textarea></div>`;
+const inp=(n,l,ph)=>`<div><label>${l}</label><input name="${n}" placeholder="${esc(ph)}" value="${esc(form[n])}"></div>`;
+function leerForm(){const f=$('#f');if(!f)return;const d=new FormData(f);form={...Object.fromEntries(d),productos:d.getAll('productos'),musica:d.has('musica'),imagenesIA:d.has('imagenesIA')}}
+function avisoSetup(){const s=D.estado;if(s.guion&&s.voz)return'';
+  return `<div class="aviso">Antes de generar hace falta ${!s.voz?'la <b>clave de Google Gemini</b> (voces)':''}${!s.voz&&!s.guion?' y ':''}${!s.guion?'una IA para el guion (<b>Claude</b> o Gemini)':''}. <a href="#" data-ir="ajustes">Ir a Ajustes</a></div>`}
+function crear(){
+  const o=D.opciones,ps=D.tienda.productos,sinFotos=!ps.some(p=>p.fotos.length);
+  const paso=(n,t)=>`<div class="paso"><b>${n}</b><h3>${t}</h3></div>`;
+  $('#main').innerHTML=`${avisoSetup()}<form class="card" id="f">
+  ${paso(1,'Estilo del vídeo')}<div class="grid">${sel('formato','Voces',o.formato)}${sel('tipo','Tipo de contenido',o.tipo)}${sel('tono','Tono',o.tono)}</div>
+  <div class="sep"></div>${paso(2,'Productos protagonistas')}<div class="row">${ps.map(p=>`<label class="chk"><input type="checkbox" name="productos" value="${esc(p.id)}" ${form.productos?.includes(p.id)?'checked':''}>${esc(p.nombre)}</label>`).join('')||'<span class="mut">Añade productos en «Mi tienda».</span>'}</div>
+  ${sinFotos?'<p class="mut small" style="margin-bottom:0">💡 Sube fotos de los productos en «Mi tienda»: el vídeo queda mucho mejor que con la ilustración.</p>':''}
+  <div class="sep"></div>${paso(3,'La idea')}<div class="grid">${area('tema','¿De qué va el vídeo?','Ej: presentar la tarta de pistacho, perfecta para el fin de semana')}
+  ${inp('mensaje','Mensaje clave','Ej: se hacen por encargo')}${inp('cta','Llamada a la acción','Ej: encarga la tuya por mensaje')}${inp('evitar','Cosas a evitar','Ej: no hablar de precios')}
+  <div class="wide row"><label class="chk"><input type="checkbox" name="musica" ${form.musica===false?'':'checked'}>🎵 Música de fondo</label>
+  <label class="chk"><input type="checkbox" name="imagenesIA" ${form.imagenesIA?'checked':''}>🖼️ Imágenes con IA donde no haya foto</label><span class="mut small">necesita facturación en Gemini</span></div></div>
+  <div class="sep"></div><div class="row"><button type="button" class="btn ghost lg" id="sug">✨ Sugerir idea</button><button class="btn lg fin" id="go">Generar vídeo →</button></div></form>
+  <div class="card"><h3>En marcha</h3><div id="jobs"></div></div>`;
+  $('#f').oninput=leerForm;
+  $('#f').onsubmit=async e=>{e.preventDefault();leerForm();const b=$('#go');b.disabled=true;
+    try{await api('/api/crear',{encargo:form});toast('Generando el vídeo… suele tardar 1-3 minutos');await poll()}catch(x){toast(x.message)}b.disabled=false};
+  $('#sug').onclick=async()=>{leerForm();const b=$('#sug');b.disabled=true;b.textContent='✨ Pensando…';
+    try{const r=await api('/api/sugerir',{encargo:form});Object.assign(form,r);if(tab==='crear')crear()}catch(x){toast(x.message);b.disabled=false;b.textContent='✨ Sugerir idea'}};
+  pintarTrabajos();
+}
+function pintarTrabajos(){const el=$('#jobs');if(!el)return;
+  el.innerHTML=trabajos.map(j=>`<div class="row job"><b>${esc(j.titulo.slice(0,70))}</b><span class="small" style="color:${j.estado==='error'?'var(--bad)':j.estado==='listo'?'var(--ok)':'var(--mut)'}">${j.estado==='error'?'✖ ':j.estado==='listo'?'✔ ':''}${esc(j.detalle||j.estado)}</span>${j.estado==='generando'?`<span class="small" style="margin-left:auto">${j.progreso}%</span><div class="bar"><i style="width:${j.progreso}%"></i></div>`:''}${j.estado==='listo'?'<button class="btn ghost sm" data-ir="revisar" style="margin-left:auto">Revisar</button>':''}</div>`).join('')||'<span class="mut">Todavía no hay nada generándose.</span>'}
+async function poll(){try{trabajos=(await api('/api/trabajos')).trabajos}catch{return}
+  pintarTrabajos();const n=trabajos.filter(j=>j.estado==='listo').length;
+  if(n>listos){listos=n;toast('🎉 ¡Vídeo listo! Está en «Revisar»');contar((await api('/api/videos')).videos);if(tab==='revisar'&&!$$('textarea').some(t=>t.value))revisar()}listos=n}
+
+// ---------------------------------------------------------------- revisar / biblioteca / memoria
+const fecha=s=>new Date(s).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'});
+const textoPub=v=>`${v.guion.publicacion}\n\n${v.guion.hashtags.map(h=>'#'+h).join(' ')}`.trim();
+const ETIQUETA={revision:'En revisión',aprobado:'✔ Aprobado',rechazado:'✖ Rechazado'};
+function tarjeta(v,max){const g=v.guion,pub=textoPub(v);
+  const copiar=`<a class="btn ghost" href="/video/${esc(v.id)}?descargar=1">⬇ Descargar</a><button class="btn ghost" data-copiar="${esc(pub)}">📋 Copiar texto</button>`;
+  const borrar='<button class="btn ghost sm fin" data-del>🗑️ Eliminar</button>';
+  return `<div class="card" data-id="${esc(v.id)}"><div class="vid">
+   <div><video src="/video/${esc(v.id)}" controls preload="metadata"></video></div>
+   <div><h3>${esc(v.titulo)}</h3><div class="row" style="gap:6px;margin:8px 0 18px"><span class="chip ${v.estado}">${ETIQUETA[v.estado]}</span><span class="chip">Intento ${v.intento}/${max}</span><span class="chip">${v.duracion} s</span><span class="chip">${esc(v.encargo.formato)}</span><span class="chip">${fecha(v.creado)}</span></div>
+   ${v.avisos.map(a=>`<div class="aviso small">${esc(a)}</div>`).join('')}
+   <label>Texto para la publicación</label><div class="pub">${esc(pub)}</div>
+   <details><summary>Guion</summary><p>${[g.gancho,...g.escenas.map(e=>e.texto_voz),g.cta].map(esc).join('<br>')}</p></details>
+   ${v.cambios.length?`<details><summary>Cambios pedidos (${v.cambios.length})</summary><ul>${v.cambios.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></details>`:''}
+   ${v.estado==='rechazado'&&v.motivo?`<p class="small" style="color:var(--bad)">Motivo: ${esc(v.motivo)}</p>`:''}
+   <div class="row" style="margin-top:18px">${v.estado==='revision'
+     ?`<button class="btn ok" data-ok>✔ Aprobar</button><button class="btn bad" data-no>✖ Rechazar</button>${copiar}${borrar}`
+     :v.estado==='aprobado'?`${copiar}<button class="btn ghost" data-undo>↩️ Deshacer aprobación</button>${borrar}`:borrar}</div>
+   ${v.estado==='revision'?`<div class="rej" hidden style="margin-top:12px"><label>¿Qué cambiarías? (una cosa por línea; la IA lo aplica y aprende de ello)</label><textarea placeholder="Ej: más divertido&#10;menciona que se hacen por encargo&#10;el principio más directo"></textarea>
+     <label class="row" style="color:var(--tx);margin:8px 0"><input type="checkbox" checked> Rehacerlo con estos cambios</label>
+     <div class="row"><button class="btn bad" data-send>Enviar rechazo</button><button class="btn ghost" data-cancel>Cancelar</button></div></div>`:''}
+   </div></div></div>`}
+async function pintarVideos(cual){const {videos,maxIntentos}=await api('/api/videos');contar(videos);if(tab!==cual)return;
+  const lista=videos.filter(v=>cual==='revisar'?v.estado==='revision':v.estado!=='revision');
+  $('#main').innerHTML=lista.map(v=>tarjeta(v,maxIntentos)).join('')||(cual==='revisar'?vacio('🎉','Nada pendiente de revisión.',true):vacio('🎬','Todavía no has aprobado ni rechazado ningún vídeo.'))}
+const vacio=(icono,texto,crearBtn)=>`<div class="card vacio"><span>${icono}</span>${texto}${crearBtn?'<br><button class="btn" data-ir="crear">Crear un vídeo</button>':''}</div>`;
+const revisar=()=>pintarVideos('revisar'),biblioteca=()=>pintarVideos('biblioteca');
+function contar(videos){const n=videos.filter(v=>v.estado==='revision').length;if(n!==pendientes){pendientes=n;nav()}}
+async function memoriaTab(){const {items}=await api('/api/memoria');if(tab!=='memoria')return;
+  $('#main').innerHTML=items.length?`<div class="card">${items.map(m=>`<div class="row job"><span class="chip ${m.decision}">${m.decision==='aprobado'?'✔':'✖'}</span><div style="flex:1;min-width:200px">${esc(m.titulo)}<div class="mut small">${fecha(m.ts)}${m.motivo?' · '+esc(m.motivo):''}</div></div><button class="btn ghost sm" data-olvidar="${esc(m.ts)}">Borrar</button></div>`).join('')}</div>`:vacio('🧠','Vacía todavía. Aprueba o rechaza un vídeo y aparecerá aquí.')}
+
+// ---------------------------------------------------------------- tienda
+const campo=(k,l,v,wide,ta)=>`<div class="${wide?'wide':''}"><label>${l}</label>${ta?`<textarea data-t="${k}">${esc(v)}</textarea>`:`<input data-t="${k}" value="${esc(v)}">`}</div>`;
+const thumb=(f,attr)=>`<span class="foto"><img src="/media/${esc(f)}" alt=""><button type="button" ${attr} title="Quitar">×</button></span>`;
+function vTienda(){const t=draft;
+  $('#main').innerHTML=`<div class="card"><div class="grid">
+   ${campo('nombre','Nombre',t.nombre)}${campo('eslogan','Eslogan',t.eslogan)}${campo('contacto','Instagram / web / teléfono (sale al final del vídeo)',t.contacto)}${campo('tono','Cómo habla la marca',t.tono)}
+   ${campo('descripcion','Descripción',t.descripcion,true,true)}${campo('info','Más información: pedidos, horarios, envíos, alérgenos…',t.info,true,true)}
+   ${['principal','fondo','texto'].map(c=>`<div><label>Color ${c}</label><input type="color" data-c="${c}" value="${esc(t.colores[c])}"></div>`).join('')}
+   <div><label>Logo</label><div class="fotos">${t.logo?thumb(t.logo,'data-quitar="logo"'):''}<input type="file" accept="image/*" data-up="logo"></div></div>
+   <div class="wide"><label>Música propia (MP3, opcional; solo si tienes derechos). Sin ella suena una melodía suave incluida.</label><div class="row">${t.musica?`<audio controls src="/media/${esc(t.musica)}"></audio><button type="button" class="btn ghost sm" data-quitar="musica">Quitar</button>`:''}<input type="file" accept="audio/mpeg" data-up="musica" style="max-width:320px"></div></div></div></div>
+  <h3 class="seccion">Productos</h3>${t.productos.map((p,i)=>`<div class="card"><div class="grid">
+   <div><label>Nombre</label><input data-p="${i}.nombre" value="${esc(p.nombre)}"></div><div><label>Categoría</label><input data-p="${i}.categoria" value="${esc(p.categoria)}" list="cats"></div><div><label>Precio (opcional)</label><input data-p="${i}.precio" value="${esc(p.precio)}"></div>
+   <div class="wide"><label>Descripción</label><textarea data-p="${i}.descripcion">${esc(p.descripcion)}</textarea></div>
+   <div class="wide"><label>Fotos (mejor verticales)</label><div class="fotos">${p.fotos.map((f,j)=>thumb(f,`data-qf="${i}.${j}"`)).join('')}<input type="file" accept="image/*" multiple data-up="${i}" style="max-width:320px"></div></div></div>
+   <button type="button" class="btn ghost sm" data-delp="${i}" style="margin-top:10px">🗑️ Quitar producto</button></div>`).join('')}
+  <datalist id="cats">${[...new Set(['Tartas de queso','Tartas','Galletas','Bollería',...t.productos.map(p=>p.categoria)])].filter(Boolean).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  <div class="guardar"><button class="btn ghost" data-add>＋ Añadir producto</button><button class="btn" data-save>Guardar cambios</button></div>`}
+async function guardarTienda(){D.tienda=await api('/api/tienda',draft);draft=structuredClone(D.tienda);pills()}
+/** Reduce la foto en el navegador (respeta el giro del móvil) antes de subirla. */
+async function prepararImagen(file,tipo){let bmp;try{bmp=await createImageBitmap(file)}catch{throw new Error(`No puedo leer «${file.name}». Usa JPG o PNG (las HEIC del iPhone no valen).`)}
+  const k=Math.min(1,(tipo==='png'?800:1920)/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL(tipo==='png'?'image/png':'image/jpeg',.9).split(',')[1]}
+const base64=file=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=ko;r.readAsDataURL(file)});
+async function subir(input){const que=input.dataset.up;
+  for(const file of input.files){const tipo=que==='musica'?'mp3':que==='logo'?'png':'jpg';
+    const datos=tipo==='mp3'?await base64(file):await prepararImagen(file,tipo);
+    const {file:nombre}=await api('/api/subir',{tipo,datos});
+    if(que==='logo'||que==='musica')draft[que]=nombre;else draft.productos[+que].fotos.push(nombre)}
+  await guardarTienda();vTienda();toast('Subido y guardado')}
+
+// ---------------------------------------------------------------- ajustes
+function ajustes(){const s=D.estado,a=D.ajustes;
+  $('#main').innerHTML=`<div class="card"><h3>Claude (guiones)</h3><p>${s.claude.conectado?'<b style="color:var(--ok)">● Conectado</b>':s.claude.instalado?'<b style="color:var(--bad)">○ Sin conectar</b>':'<b style="color:var(--bad)">○ No instalado</b> (se pueden hacer los guiones con Gemini)'}</p>
+   <p class="mut small">Usa tu suscripción de Claude. «Conectar» abre una ventana y el navegador para iniciar sesión; al terminar pulsa «Comprobar».</p>
+   <div class="row">${s.claude.conectado?'<button class="btn ghost" data-claude="desconectar">Cerrar sesión</button>':`<button class="btn" data-claude="conectar" ${s.claude.instalado?'':'disabled'}>Conectar Claude</button>`}<button class="btn ghost" data-claude="comprobar">Comprobar</button></div></div>
+  <div class="card"><h3>Google Gemini (voces)</h3><p>${s.gemini?`<b style="color:var(--ok)">● Clave guardada</b> (termina en …${esc(s.geminiFinal)})`:'<b style="color:var(--bad)">○ Falta la clave</b>'}</p>
+   <p class="mut small">Crea la clave en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Se guarda solo en este ordenador.</p>
+   <div class="row"><input type="password" id="key" placeholder="Pega aquí la clave" autocomplete="off" style="max-width:420px"><button class="btn" data-savekey>Guardar y probar</button>${s.gemini?'<button class="btn ghost" data-delkey>Borrar clave</button>':''}</div></div>
+  <form class="card" id="av"><h3>Avanzado</h3><div class="grid">
+   <div><label>Quién escribe el guion</label><select name="proveedorGuion">${[['auto','Automático (Claude y, si no, Gemini)'],['claude','Solo Claude'],['gemini','Solo Gemini']].map(([k,l])=>`<option value="${k}" ${a.proveedorGuion===k?'selected':''}>${l}</option>`).join('')}</select></div>
+   ${[['vozChica','Voz de chica'],['vozChico','Voz de chico'],['modeloVoz','Modelos de voz'],['modeloTexto','Modelos de texto (Gemini)'],['modeloImagen','Modelo de imagen']].map(([k,l])=>`<div><label>${l}</label><input name="${k}" value="${esc(a[k])}"></div>`).join('')}</div>
+   <button class="btn ghost" style="margin-top:14px">Guardar</button></form>`;
+  $('#av').onsubmit=async e=>{e.preventDefault();await enviarAjustes(Object.fromEntries(new FormData(e.target)),'Guardado')}}
+async function enviarAjustes(b,msg){try{const r=await api('/api/ajustes',b);D.estado=r.estado;D.ajustes=r.ajustes;pills();ajustes();toast(msg)}catch(x){toast(x.message)}}
+
+// ---------------------------------------------------------------- eventos
+$('#main').addEventListener('click',async e=>{const el=e.target.closest('button,a');if(!el)return;const d=el.dataset;
+  try{
+    if(d.ir){e.preventDefault();return go(d.ir)}
+    if(d.copiar!==undefined){await navigator.clipboard.writeText(d.copiar);return toast('Texto copiado')}
+    if(tab==='revisar'||tab==='biblioteca'){const card=el.closest('.card'),id=card?.dataset.id,otra=tab==='revisar'?revisar:biblioteca;
+      if(d.no!==undefined){$('.rej',card).hidden=false;return $('textarea',card).focus()}
+      if(d.cancel!==undefined){return $('.rej',card).hidden=true}
+      if(d.ok!==undefined){el.disabled=true;await api('/api/decidir',{id,decision:'aprobar'});toast('Aprobado ✔ Lo tienes en la Biblioteca');return otra()}
+      if(d.send!==undefined){const rehacer=$('input[type=checkbox]',card).checked;el.disabled=true;
+        const r=await api('/api/decidir',{id,decision:'rechazar',motivo:$('textarea',card).value,rehacer});
+        toast(r.aviso||(r.trabajo?'Rechazado: rehaciéndolo con tus cambios…':'Rechazado y guardado en la memoria'));
+        if(r.trabajo){await otra();go('crear');return poll()}return otra()}
+      if(d.undo!==undefined){await api('/api/deshacer',{id});toast('Vuelve a Revisar');return otra()}
+      if(d.del!==undefined){if(!confirm('¿Eliminar definitivamente este vídeo? No se puede deshacer.'))return;await api('/api/borrar',{id});return otra()}}
+    if(tab==='memoria'&&d.olvidar){await api('/api/memoria/borrar',{ts:d.olvidar});return memoriaTab()}
+    if(tab==='tienda'){
+      if(d.add!==undefined){draft.productos.push({id:'p'+Date.now().toString(36),nombre:'Nuevo producto',categoria:'',descripcion:'',precio:'',fotos:[]});return vTienda()}
+      if(d.delp!==undefined){if(!confirm('¿Quitar este producto?'))return;draft.productos.splice(+d.delp,1);await guardarTienda();return vTienda()}
+      if(d.qf){const [i,j]=d.qf.split('.');draft.productos[i].fotos.splice(+j,1);await guardarTienda();return vTienda()}
+      if(d.quitar){draft[d.quitar]='';await guardarTienda();return vTienda()}
+      if(d.save!==undefined){await guardarTienda();vTienda();return toast('Guardado ✔')}}
+    if(tab==='ajustes'){
+      if(d.savekey!==undefined){const k=$('#key').value.trim();if(!k)return toast('Pega la clave primero');el.disabled=true;await enviarAjustes({geminiKey:k},'Clave válida y guardada ✔');el.disabled=false;return}
+      if(d.delkey!==undefined){if(confirm('¿Borrar la clave de este ordenador?'))await enviarAjustes({borrarClave:true},'Clave borrada');return}
+      if(d.claude){if(d.claude==='desconectar'&&!confirm('Se cerrará la sesión de Claude en este ordenador (también la de Claude Code si lo usas). ¿Seguir?'))return;
+        el.disabled=true;const r=await api('/api/claude/'+d.claude,{});
+        if(d.claude==='conectar'){el.disabled=false;return toast('Inicia sesión en la ventana que se ha abierto y pulsa «Comprobar»')}
+        D.estado=r;pills();return ajustes()}}
+  }catch(x){toast(x.message);el.disabled=false}});
+$('#main').addEventListener('input',e=>{if(tab!=='tienda')return;const d=e.target.dataset;
+  if(d.t)draft[d.t]=e.target.value;if(d.c)draft.colores[d.c]=e.target.value;
+  if(d.p){const [i,k]=d.p.split('.');draft.productos[i][k]=e.target.value}});
+$('#main').addEventListener('change',async e=>{if(e.target.dataset.up===undefined)return;try{await subir(e.target)}catch(x){toast(x.message)}});
+
+(async()=>{try{D=await api('/api/inicio');trabajos=(await api('/api/trabajos')).trabajos}catch(x){$('#main').textContent='No se puede conectar con Dulce Studio: '+x.message;return}
+  listos=trabajos.filter(j=>j.estado==='listo').length;pills();go('crear');api('/api/videos').then(r=>contar(r.videos)).catch(()=>{});setInterval(poll,2000)})();
+</script></body></html>
