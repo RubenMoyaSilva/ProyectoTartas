@@ -86,3 +86,74 @@ test("aprobar y rechazar en el panel alimenta la memoria", async () => {
   assert.equal(leerVideo("video-uno-1").estado, "revision");
   assert.ok(!memoria().some((m) => m.videoId === "video-uno-1"));
 });
+
+test("redes: conexión OAuth, secretos ocultos y publicación sin duplicados", async () => {
+  process.env.DULCE_SIN_NAVEGADOR = "1";
+  process.env.DULCE_OAUTH_PORT = "8941";
+  const { publicar } = await import("../src/redes.mjs");
+  const { guardarVideo, leerVideo, rutaVideo, carpetaVideo } = await import("../src/almacen.mjs");
+  const { mkdirSync, writeFileSync } = await import("node:fs");
+
+  // Plataformas de mentira: lo local pasa, lo de fuera se responde aquí (nunca sale a internet).
+  const real = globalThis.fetch;
+  const llamadas = [];
+  globalThis.fetch = async (url, opts) => {
+    const u = String(url);
+    if (/^http:\/\/(127\.0\.0\.1|localhost)/.test(u)) return real(url, opts);
+    llamadas.push(u);
+    const json = (o, headers) => new Response(JSON.stringify(o), { headers });
+    if (u.includes("oauth2.googleapis.com/token")) return json({ access_token: "acc-secreto", refresh_token: "ref-secreto", expires_in: 3600 });
+    if (u.includes("youtube/v3/channels")) return json({ items: [{ snippet: { title: "Canal Tartas" } }] });
+    if (u.includes("uploadType=resumable")) return json({}, { location: "https://subida.example/1" });
+    if (u === "https://subida.example/1") return json({ id: "abc123", status: { privacyStatus: "private" } });
+    if (u.includes("graph.facebook.com") && u.includes("fb_exchange_token")) return json({ access_token: "usuario-largo" });
+    if (u.includes("/oauth/access_token")) return json({ access_token: "corto" });
+    if (u.includes("/me/accounts")) return json({ data: [{ id: "p1", name: "Pagina Uno", access_token: "tp1", instagram_business_account: { id: "ig1", username: "tartas" } }, { id: "p2", name: "Pagina Dos", access_token: "tp2" }] });
+    if (u.includes("/ig1/media_publish")) return json({ id: "m1" });
+    if (u.includes("/ig1/media")) return json({ id: "c1", uri: "https://rupload.example/c1" });
+    if (u.startsWith("https://rupload.example")) return json({ success: true });
+    if (u.includes("/c1?fields=status_code")) return json({ status_code: "FINISHED" });
+    if (u.includes("/m1?fields=permalink")) return json({ permalink: "https://instagram.com/reel/x" });
+    if (u.includes("graph-video.facebook.com")) return new Response(JSON.stringify({ error: { message: "sin permiso" } }), { status: 403 });
+    throw new Error("llamada inesperada " + u);
+  };
+  try {
+    const autorizar = async (proveedor) => {
+      const r = await (await post("/api/redes/conectar", { proveedor })).json();
+      const state = new URL(r.url).searchParams.get("state");
+      assert.equal((await real("http://127.0.0.1:8941/callback?code=x&state=otro")).status, 400);
+      assert.equal((await real("http://127.0.0.1:8941/callback?code=x&state=" + state)).status, 200);
+    };
+    assert.equal((await post("/api/redes/conectar", { proveedor: "google" })).status, 400); // sin claves de app
+    for (const proveedor of ["google", "meta"]) {
+      assert.equal((await post("/api/redes/app", { proveedor, id: "identificador-1", secreto: "secreto-de-la-app" })).status, 200);
+      await autorizar(proveedor);
+    }
+    await post("/api/redes/pagina", { id: "p1" });
+    const texto = await (await real(base + "/api/redes")).text();
+    for (const secreto of ["secreto-de-la-app", "acc-secreto", "ref-secreto", "usuario-largo", "tp1"]) assert.ok(!texto.includes(secreto), secreto);
+    const estado = Object.fromEntries(JSON.parse(texto).redes.map((r) => [r.id, r.cuenta]));
+    assert.deepEqual(estado, { youtube: "Canal Tartas", instagram: "@tartas", facebook: "Pagina Uno", tiktok: "" });
+
+    const id = "video-publicar-1";
+    mkdirSync(carpetaVideo(id), { recursive: true });
+    writeFileSync(rutaVideo(id), "mp4");
+    guardarVideo({ id, titulo: "Prueba", creado: new Date().toISOString(), estado: "revision", encargo: {}, cambios: [], guion: { publicacion: "Hola", hashtags: ["tarta"] } });
+    assert.throws(() => publicar(id, ["youtube"]), /aprobados/);
+    guardarVideo({ ...leerVideo(id), estado: "aprobado" });
+    assert.throws(() => publicar(id, ["tiktok"]), /no está conectada/);
+    const subida = publicar(id, ["youtube", "instagram", "facebook"]);
+    assert.throws(() => publicar(id, ["youtube"]), /ya se ha enviado/); // doble clic
+    await subida;
+    const p = leerVideo(id).publicaciones;
+    assert.equal(p.youtube.estado, "publicado");
+    assert.match(p.youtube.nota, /privado/);
+    assert.equal(p.instagram.url, "https://instagram.com/reel/x");
+    assert.equal(p.facebook.estado, "error");
+    assert.match(p.facebook.error, /sin permiso/);
+    assert.equal((await post("/api/deshacer", { id })).status, 409);
+    assert.ok(llamadas.length > 5);
+  } finally {
+    globalThis.fetch = real;
+  }
+});

@@ -1,7 +1,8 @@
 # 🍰 Dulce Studio
 
 Genera con IA vídeos verticales (Reels, TikTok, Shorts) para una pastelería: guion, voces en castellano, montaje con las fotos
-de los productos, subtítulos, música y el texto para publicarlo. Es una **demo**: no se conecta con ninguna red social.
+de los productos, subtítulos, música y el texto para publicarlo. Es una **demo**. Puede publicar en YouTube, Instagram,
+Facebook y TikTok si se conectan las cuentas (opcional); nunca publica sin que se pulse **Publicar**.
 
 ## Instalarlo y abrirlo (Windows 10/11)
 
@@ -44,6 +45,12 @@ Sin Claude, los guiones también los puede escribir Gemini con la misma clave.
    con esos cambios (hasta 5 intentos). Todo se decide en el navegador.
 4. **🎬 Biblioteca:** los vídeos decididos; descarga los aprobados y copia el texto de la publicación.
 5. **🧠 Memoria:** lo que la IA ha aprendido de tus aprobaciones y rechazos; se usa en los guiones siguientes.
+
+## Publicar en redes (opcional)
+
+Sigue [docs/CONECTAR-REDES.md](docs/CONECTAR-REDES.md) para crear las apps de cada plataforma, pega sus claves en
+**Ajustes** y pulsa **Conectar**. Después, en la **Biblioteca**, cada vídeo aprobado tiene el botón **Publicar**.
+Sin conectar nada, la demo funciona igual.
 
 ## Costes y límites
 

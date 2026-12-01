@@ -1,4 +1,4 @@
-// Panel local. Solo escucha en este PC y no se conecta con ninguna red social.
+// Panel local. Solo escucha en este PC. En las redes solo se publica cuando se pulsa «Publicar» en un vídeo aprobado.
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createReadStream, existsSync, statSync } from "node:fs";
@@ -10,6 +10,7 @@ import { ajustes, borrarVideo, esFichero, esIdVideo, guardarAjustes, guardarTien
 import { limpiarEncargo, OPCIONES, sugerir } from "./guion.mjs";
 import { claudeEstado, conectarClaude, desconectarClaude, olvidarEstadoClaude, probarClaveGemini } from "./ia.mjs";
 import { FOTOS, ROOT, TRABAJO } from "./rutas.mjs";
+import { conectar, desconectar, elegirPagina, estadoRedes, guardarApp, publicar, revisarInterrumpidas } from "./redes.mjs";
 import { producir } from "./video.mjs";
 
 class HttpErr extends Error {
@@ -103,6 +104,18 @@ async function subir({ tipo, datos }) {
   return { file };
 }
 
+const malaPeticion = (err) => {
+  throw new HttpErr(400, err.message);
+};
+function deRedes(accion) {
+  try {
+    accion();
+  } catch (err) {
+    malaPeticion(err);
+  }
+  return estadoRedes();
+}
+
 // ------------------------------------------------------------------ rutas
 const GET = {
   "/api/inicio": async () => ({ opciones: OPCIONES, tienda: tienda(), estado: await requisitos(), ajustes: ajustesPublicos() }),
@@ -110,6 +123,7 @@ const GET = {
   "/api/trabajos": async () => ({ trabajos }),
   "/api/videos": async () => ({ videos: listarVideos().map((v) => ({ ...v, estado: v.estado ?? "revision", intento: v.intento ?? 1 })), maxIntentos: MAX_INTENTOS }),
   "/api/memoria": async () => ({ items: memoria() }),
+  "/api/redes": async () => estadoRedes(),
 };
 
 function ajustesPublicos() {
@@ -128,9 +142,21 @@ const POST = {
     return sugerir(ajustes(), limpiarEncargo(b.encargo ?? {}, tienda()), tienda(), memoria());
   },
   "/api/decidir": decidir,
+  "/api/redes/app": async (b) => deRedes(() => guardarApp(b.proveedor, b)),
+  "/api/redes/conectar": async (b) => {
+    const { url } = await conectar(b.proveedor).catch(malaPeticion);
+    return { url, ...estadoRedes() };
+  },
+  "/api/redes/desconectar": async (b) => deRedes(() => desconectar(b.proveedor)),
+  "/api/redes/pagina": async (b) => deRedes(() => elegirPagina(b.id)),
+  "/api/publicar": async (b) =>
+    deRedes(() => {
+      publicar(b.id, b.redes).catch((err) => console.error(err));
+    }),
   "/api/deshacer": async (b) => {
     const v = leerVideo(b.id);
     if (v?.estado !== "aprobado") throw new HttpErr(409, "Ese vídeo no está aprobado");
+    if (Object.values(v.publicaciones ?? {}).some((p) => p.estado !== "error")) throw new HttpErr(409, "Ya se ha enviado a alguna red: no se puede deshacer");
     guardarVideo({ ...v, estado: "revision" });
     olvidar((m) => m.videoId === v.id && m.decision === "aprobado");
     return { ok: true };
@@ -140,6 +166,7 @@ const POST = {
     return { ok: true };
   },
   "/api/borrar": async (b) => {
+    if (Object.values(leerVideo(b.id)?.publicaciones ?? {}).some((p) => p.estado === "publicando")) throw new HttpErr(409, "Se está publicando: espera a que termine");
     borrarVideo(b.id);
     return { ok: true };
   },
@@ -266,6 +293,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const url = `http://localhost:${port}`;
   await rm(TRABAJO, { recursive: true, force: true }).catch(() => {}); // restos de un render interrumpido
   const server = crearServidor();
+  server.once("listening", revisarInterrumpidas);
   server.on("error", (err) => {
     if (err.code === "EADDRINUSE") {
       console.log(`Dulce Studio ya está abierto (o el puerto ${port} está ocupado): ${url}`);

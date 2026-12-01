@@ -55,6 +55,8 @@ details{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}summar
 .fotos{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.fotos input{max-width:340px}.foto{position:relative}.foto img{display:block;width:84px;height:84px;object-fit:cover;border-radius:13px;border:1px solid var(--line)}
 .foto button{position:absolute;top:-7px;right:-7px;width:23px;height:23px;border-radius:99px;border:2px solid #fff;background:var(--tx);color:#fff;cursor:pointer;line-height:1}.foto button:hover{background:var(--bad)}
 .aviso{background:#fff6e2;border:1px solid #f3dca4;color:#6d4a05;border-radius:13px;padding:12px 16px;margin-bottom:16px}
+.red{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line)}.red:first-of-type{border-top:0}.red>div:first-child{flex:1;min-width:200px}
+.publicar{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}code{background:var(--bg);border-radius:6px;padding:2px 7px;font-size:12px;overflow-wrap:anywhere}
 .vacio{text-align:center;padding:54px 24px;color:var(--mut)}.vacio span{display:block;font-size:40px;margin-bottom:10px}.vacio .btn{margin-top:16px}
 .guardar{position:sticky;bottom:14px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;background:#ffffffe8;backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:15px;padding:12px;box-shadow:var(--sombra)}
 #toast{position:fixed;bottom:24px;right:24px;background:var(--tx);color:#fff;padding:14px 20px;border-radius:13px;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s;max-width:min(420px,90vw);z-index:9;box-shadow:0 18px 40px -18px #000a}#toast.show{opacity:1;transform:none}
@@ -77,10 +79,10 @@ const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const TABS=[
   ['crear','Crear vídeo',svg('<path d="M12 5v14M5 12h14"/>'),'Cuenta qué quieres promocionar y la IA hace el guion, las voces y el montaje.'],
   ['revisar','Revisar',svg('<path d="M20 6 9 17l-5-5"/>'),'Aprueba cada vídeo o recházalo explicando por qué: la IA lo recuerda en los siguientes.'],
-  ['biblioteca','Biblioteca',svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/>'),'Los vídeos ya decididos. Descarga los aprobados y copia su texto para publicarlos.'],
+  ['biblioteca','Biblioteca',svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/>'),'Los vídeos ya decididos. Descarga los aprobados o publícalos en las redes conectadas.'],
   ['memoria','Memoria',svg('<path d="M6 3h12v18l-6-4-6 4z"/>'),'Lo que la IA aprende de tus decisiones. Se usa en cada guion nuevo; si algo confunde, bórralo.'],
   ['tienda','Mi tienda',svg('<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/>'),'La IA solo usa lo que pongas aquí: no inventa precios ni ofertas.'],
-  ['ajustes','Ajustes',svg('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),'Conecta las cuentas de IA que se usan para crear los vídeos.']];
+  ['ajustes','Ajustes',svg('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),'Conecta la IA que crea los vídeos y las redes sociales donde publicarlos.']];
 let tab='crear',D,draft=null,form={},trabajos=[],listos=0,pendientes=0;
 
 function nav(){$('#nav').innerHTML=TABS.map(([k,l,i])=>`<button class="${tab===k?'act':''}" data-k="${k}">${i}${l}${k==='revisar'&&pendientes?`<span class="badge">${pendientes}</span>`:''}</button>`).join('')}
@@ -127,6 +129,13 @@ async function poll(){try{trabajos=(await api('/api/trabajos')).trabajos}catch{r
 const fecha=s=>new Date(s).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'});
 const textoPub=v=>`${v.guion.publicacion}\n\n${v.guion.hashtags.map(h=>'#'+h).join(' ')}`.trim();
 const ETIQUETA={revision:'En revisión',aprobado:'✔ Aprobado',rechazado:'✖ Rechazado'};
+let redes=null,relojRedes=null;
+const ENVIO={publicando:['⏳ Publicando…','revision'],publicado:['✔ Publicado','aprobado'],borrador:['✔ Borrador en TikTok','aprobado'],error:['✖ Falló','rechazado']};
+function bloquePublicar(v){const pubs=v.publicaciones||{},todas=redes?.redes||[];
+  const hechas=todas.filter(r=>pubs[r.id]).map(r=>{const p=pubs[r.id],[t,c]=ENVIO[p.estado];return `<div style="margin-bottom:6px"><span class="chip ${c}">${r.nombre}: ${t}</span> ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">Ver</a>`:''}${p.nota||p.error?`<div class="small mut">${esc(p.nota||p.error)}</div>`:''}</div>`}).join('');
+  const libres=todas.filter(r=>r.conectada&&(!pubs[r.id]||pubs[r.id].estado==='error'));
+  return `<div class="publicar"><label>Publicar en redes</label>${hechas}${libres.length?`<div class="row">${libres.map(r=>`<label class="chk"><input type="checkbox" name="red" value="${r.id}">${r.nombre}</label>`).join('')}<button class="btn" data-publicar>Publicar</button></div>`
+    :todas.some(r=>r.conectada)?'':'<span class="small mut">No hay redes conectadas. <a href="#" data-ir="ajustes">Conectar en Ajustes</a></span>'}</div>`}
 function tarjeta(v,max){const g=v.guion,pub=textoPub(v);
   const copiar=`<a class="btn ghost" href="/video/${esc(v.id)}?descargar=1">⬇ Descargar</a><button class="btn ghost" data-copiar="${esc(pub)}">📋 Copiar texto</button>`;
   const borrar='<button class="btn ghost sm fin" data-del>🗑️ Eliminar</button>';
@@ -138,6 +147,7 @@ function tarjeta(v,max){const g=v.guion,pub=textoPub(v);
    <details><summary>Guion</summary><p>${[g.gancho,...g.escenas.map(e=>e.texto_voz),g.cta].map(esc).join('<br>')}</p></details>
    ${v.cambios.length?`<details><summary>Cambios pedidos (${v.cambios.length})</summary><ul>${v.cambios.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></details>`:''}
    ${v.estado==='rechazado'&&v.motivo?`<p class="small" style="color:var(--bad)">Motivo: ${esc(v.motivo)}</p>`:''}
+   ${v.estado==='aprobado'?bloquePublicar(v):''}
    <div class="row" style="margin-top:18px">${v.estado==='revision'
      ?`<button class="btn ok" data-ok>✔ Aprobar</button><button class="btn bad" data-no>✖ Rechazar</button>${copiar}${borrar}`
      :v.estado==='aprobado'?`${copiar}<button class="btn ghost" data-undo>↩️ Deshacer aprobación</button>${borrar}`:borrar}</div>
@@ -145,7 +155,8 @@ function tarjeta(v,max){const g=v.guion,pub=textoPub(v);
      <label class="row" style="color:var(--tx);margin:8px 0"><input type="checkbox" checked> Rehacerlo con estos cambios</label>
      <div class="row"><button class="btn bad" data-send>Enviar rechazo</button><button class="btn ghost" data-cancel>Cancelar</button></div></div>`:''}
    </div></div></div>`}
-async function pintarVideos(cual){const {videos,maxIntentos}=await api('/api/videos');contar(videos);if(tab!==cual)return;
+async function pintarVideos(cual){const [{videos,maxIntentos},r]=await Promise.all([api('/api/videos'),api('/api/redes')]);redes=r;contar(videos);if(tab!==cual)return;
+  clearTimeout(relojRedes);if(cual==='biblioteca'&&videos.some(v=>Object.values(v.publicaciones||{}).some(p=>p.estado==='publicando')))relojRedes=setTimeout(()=>{if(tab==='biblioteca')biblioteca()},3000);
   const lista=videos.filter(v=>cual==='revisar'?v.estado==='revision':v.estado!=='revision');
   $('#main').innerHTML=lista.map(v=>tarjeta(v,maxIntentos)).join('')||(cual==='revisar'?vacio('🎉','Nada pendiente de revisión.',true):vacio('🎬','Todavía no has aprobado ni rechazado ningún vídeo.'))}
 const vacio=(icono,texto,crearBtn)=>`<div class="card vacio"><span>${icono}</span>${texto}${crearBtn?'<br><button class="btn" data-ir="crear">Crear un vídeo</button>':''}</div>`;
@@ -192,12 +203,31 @@ function ajustes(){const s=D.estado,a=D.ajustes;
   <div class="card"><h3>Google Gemini (voces)</h3><p>${s.gemini?`<b style="color:var(--ok)">● Clave guardada</b> (termina en …${esc(s.geminiFinal)})`:'<b style="color:var(--bad)">○ Falta la clave</b>'}</p>
    <p class="mut small">Crea la clave en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Se guarda solo en este ordenador.</p>
    <div class="row"><input type="password" id="key" placeholder="Pega aquí la clave" autocomplete="off" style="max-width:420px"><button class="btn" data-savekey>Guardar y probar</button>${s.gemini?'<button class="btn ghost" data-delkey>Borrar clave</button>':''}</div></div>
+  <div class="card" id="redes"><h3>Redes sociales</h3><p class="mut">Cargando…</p></div>
   <form class="card" id="av"><h3>Avanzado</h3><div class="grid">
    <div><label>Quién escribe el guion</label><select name="proveedorGuion">${[['auto','Automático (Claude y, si no, Gemini)'],['claude','Solo Claude'],['gemini','Solo Gemini']].map(([k,l])=>`<option value="${k}" ${a.proveedorGuion===k?'selected':''}>${l}</option>`).join('')}</select></div>
    ${[['vozChica','Voz de chica'],['vozChico','Voz de chico'],['modeloVoz','Modelos de voz'],['modeloTexto','Modelos de texto (Gemini)'],['modeloImagen','Modelo de imagen']].map(([k,l])=>`<div><label>${l}</label><input name="${k}" value="${esc(a[k])}"></div>`).join('')}</div>
    <button class="btn ghost" style="margin-top:14px">Guardar</button></form>`;
+  pintarRedes().catch(x=>toast(x.message));
   $('#av').onsubmit=async e=>{e.preventDefault();await enviarAjustes(Object.fromEntries(new FormData(e.target)),'Guardado')}}
 async function enviarAjustes(b,msg){try{const r=await api('/api/ajustes',b);D.estado=r.estado;D.ajustes=r.ajustes;pills();ajustes();toast(msg)}catch(x){toast(x.message)}}
+
+// ---------------------------------------------------------------- redes sociales
+const APPS=[['google','Google (YouTube)','ID de cliente','Secreto de cliente'],['meta','Meta (Instagram y Facebook)','Identificador de la app','Clave secreta de la app'],['tiktok','TikTok','Client key','Client secret']];
+async function pintarRedes(){const r=await api('/api/redes'),el=$('#redes');if(tab!=='ajustes'||!el)return;redes=r;
+  const abiertas=$('#apps')?.open;
+  el.innerHTML=`<h3>Redes sociales</h3><p class="mut small">Cada cuenta se conecta iniciando sesión en su plataforma. No se publica nada solo: hay que pulsar «Publicar» en un vídeo aprobado.</p>
+  ${r.redes.map(x=>`<div class="red"><div><b>${x.nombre}</b><div class="small ${x.conectada?'':'mut'}">${x.conectada?'<span style="color:var(--ok)">● Conectado:</span> '+esc(x.cuenta):r.esperando===x.proveedor?'⏳ Esperando a que autorices en el navegador…':!x.configurada?'Falta configurar la app (abajo)':'Sin conectar'}</div>${x.aviso?`<div class="small" style="color:var(--bad)">${esc(x.aviso)}</div>`:''}${x.error&&!x.autorizada?`<div class="small" style="color:var(--bad)">${esc(x.error)}</div>`:''}</div>
+    ${x.autorizada?`<button class="btn ghost sm" data-desconectar="${x.proveedor}">Desconectar</button>`:`<button class="btn sm" data-conectar="${x.proveedor}" ${x.configurada?'':'disabled'}>Conectar ${x.nombre}</button>`}</div>`).join('')}
+  ${r.paginas.length>1?`<div style="margin-top:12px"><label>Página de Facebook (y su Instagram)</label><select id="pagina"><option value="">Elige una…</option>${r.paginas.map(p=>`<option value="${esc(p.id)}" ${p.id===r.pagina?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select></div>`:''}
+  <details id="apps" ${abiertas?'open':''}><summary>Configuración de las apps (la rellena quien instala)</summary><p class="small mut">Guía paso a paso en <code>docs/CONECTAR-REDES.md</code>. Las claves se guardan solo en este ordenador.</p>
+  ${APPS.map(([p,n,id,sec])=>`<div style="margin-top:18px"><b>${n}</b> ${r.apps[p].lista?'<span class="chip aprobado">Configurada</span>':''}<p class="small mut" style="margin:4px 0 10px">Dirección de redirección: <code>${esc(r.redirecciones[p])}</code></p>
+    <div class="grid"><div><label>${id}</label><input id="${p}-id" value="${esc(r.apps[p].id)}" autocomplete="off"></div><div><label>${sec}</label><input type="password" id="${p}-secreto" placeholder="${r.apps[p].lista?'Guardada (déjalo vacío para no cambiarla)':''}" autocomplete="off"></div></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn ghost sm" data-app="${p}">Guardar</button>${r.apps[p].lista?`<button type="button" class="btn ghost sm" data-borrarapp="${p}">Borrar claves</button>`:''}</div></div>`).join('')}</details>`;
+  const pg=$('#pagina');if(pg)pg.onchange=async()=>{if(!pg.value)return;try{await api('/api/redes/pagina',{id:pg.value});toast('Página elegida')}catch(x){toast(x.message)}pintarRedes()};
+  clearTimeout(relojRedes);if(r.esperando)relojRedes=setTimeout(vigilarRedes,2500)}
+async function vigilarRedes(){if(tab!=='ajustes')return;const r=await api('/api/redes').catch(()=>null);
+  if(r&&r.esperando===redes?.esperando){relojRedes=setTimeout(vigilarRedes,2500);return}pintarRedes()}
 
 // ---------------------------------------------------------------- eventos
 $('#main').addEventListener('click',async e=>{const el=e.target.closest('button,a');if(!el)return;const d=el.dataset;
@@ -212,6 +242,10 @@ $('#main').addEventListener('click',async e=>{const el=e.target.closest('button,
         const r=await api('/api/decidir',{id,decision:'rechazar',motivo:$('textarea',card).value,rehacer});
         toast(r.aviso||(r.trabajo?'Rechazado: rehaciéndolo con tus cambios…':'Rechazado y guardado en la memoria'));
         if(r.trabajo){await otra();go('crear');return poll()}return otra()}
+      if(d.publicar!==undefined){const elegidas=$$('input[name=red]:checked',card).map(i=>i.value);if(!elegidas.length)return toast('Marca al menos una red');
+        const nombres=elegidas.map(x=>redes.redes.find(r=>r.id===x)).map(r=>`${r.nombre} (${r.cuenta})`).join('\n');
+        if(!confirm(`Vas a publicar DE VERDAD en:\n\n${nombres}\n\n¿Seguir?`))return;
+        el.disabled=true;await api('/api/publicar',{id,redes:elegidas});toast('Publicando…');return otra()}
       if(d.undo!==undefined){await api('/api/deshacer',{id});toast('Vuelve a Revisar');return otra()}
       if(d.del!==undefined){if(!confirm('¿Eliminar definitivamente este vídeo? No se puede deshacer.'))return;await api('/api/borrar',{id});return otra()}}
     if(tab==='memoria'&&d.olvidar){await api('/api/memoria/borrar',{ts:d.olvidar});return memoriaTab()}
@@ -222,6 +256,10 @@ $('#main').addEventListener('click',async e=>{const el=e.target.closest('button,
       if(d.quitar){draft[d.quitar]='';await guardarTienda();return vTienda()}
       if(d.save!==undefined){await guardarTienda();vTienda();return toast('Guardado ✔')}}
     if(tab==='ajustes'){
+      if(d.conectar){el.disabled=true;await api('/api/redes/conectar',{proveedor:d.conectar});toast('Inicia sesión en la pestaña del navegador que se ha abierto');return pintarRedes()}
+      if(d.desconectar){if(!confirm(d.desconectar==='meta'?'Se desconectarán Facebook e Instagram. ¿Seguir?':'¿Desconectar esta cuenta?'))return;await api('/api/redes/desconectar',{proveedor:d.desconectar});return pintarRedes()}
+      if(d.app){await api('/api/redes/app',{proveedor:d.app,id:$('#'+d.app+'-id').value,secreto:$('#'+d.app+'-secreto').value});toast('Claves guardadas ✔');return pintarRedes()}
+      if(d.borrarapp){if(!confirm('¿Borrar las claves de esta app y desconectar la cuenta?'))return;await api('/api/redes/app',{proveedor:d.borrarapp,borrar:true});return pintarRedes()}
       if(d.savekey!==undefined){const k=$('#key').value.trim();if(!k)return toast('Pega la clave primero');el.disabled=true;await enviarAjustes({geminiKey:k},'Clave válida y guardada ✔');el.disabled=false;return}
       if(d.delkey!==undefined){if(confirm('¿Borrar la clave de este ordenador?'))await enviarAjustes({borrarClave:true},'Clave borrada');return}
       if(d.claude){if(d.claude==='desconectar'&&!confirm('Se cerrará la sesión de Claude en este ordenador (también la de Claude Code si lo usas). ¿Seguir?'))return;
