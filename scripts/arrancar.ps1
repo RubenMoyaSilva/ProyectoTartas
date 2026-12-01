@@ -1,5 +1,6 @@
 # Instala lo que falte (Node portable, dependencias, navegador de render) y abre el panel.
 # Sin acentos a proposito: Windows PowerShell 5.1 lee este fichero como ANSI.
+param([switch]$SinActualizar)
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -40,7 +41,31 @@ function Install-Node {
   Remove-Item $zip
 }
 
+# Descarga la ultima version de GitHub. Si no se puede (sin internet, sin acceso...), se abre la que hay.
+function Update-App {
+  if (-not (Test-Path (Join-Path $Root ".git")) -or -not (Get-Command git.exe -ErrorAction SilentlyContinue)) {
+    Write-Host "Actualizacion automatica no disponible (hace falta instalarlo con 'git clone'; ver README)." -ForegroundColor DarkGray
+    return $false
+  }
+  Write-Host "Buscando actualizaciones..." -ForegroundColor Cyan
+  $env:GIT_TERMINAL_PROMPT = "0"
+  $antes = git rev-parse HEAD
+  git pull --ff-only --quiet | Out-Host
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host "No se ha podido actualizar: se abre la version que hay." -ForegroundColor Yellow
+    return $false
+  }
+  return ((git rev-parse HEAD) -ne $antes)
+}
+
 try {
+  if (-not $SinActualizar -and (Update-App)) {
+    Write-Host "Hay una version nueva: reiniciando..." -ForegroundColor Green
+    # Se vuelve a lanzar para usar ya el arranque nuevo.
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -SinActualizar
+    exit $LASTEXITCODE
+  }
+
   $node = Find-Node
   if (-not $node) { Install-Node; $node = Find-Node }
   if (-not $node) { throw "No se ha podido instalar Node.js" }

@@ -13,6 +13,17 @@ de los productos, subtítulos, música y el texto para publicarlo. Es una **demo
 
 No hay que instalar nada a mano. Para cerrarlo, cierra la ventana negra.
 
+## Actualizaciones automáticas
+
+Cada vez que se abre `Iniciar.bat`, busca la última versión en GitHub. Si no puede (sin internet o sin acceso), abre la
+que ya hay. La carpeta `data/` no se toca.
+
+Solo funciona si se instaló con **Git**, no con el ZIP:
+
+1. Instala Git: `winget install Git.Git`
+2. `git clone https://github.com/RubenMoyaSilva/ProyectoTartas.git` (la primera vez pide iniciar sesión en GitHub)
+3. Doble clic en `Iniciar.bat` dentro de la carpeta descargada.
+
 ## Conectar las cuentas (pestaña ⚙️ Ajustes)
 
 | Cuenta | Para qué | Cómo |
